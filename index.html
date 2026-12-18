@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>F.I.S.H: BATCH VS. BULK &amp; H.A.R.V.E.S.T.</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              DEFAULT: '#4C1D95',
+              dark: '#3B0764',
+              light: '#6D28D9',
+            },
+            slateBlue: {
+              DEFAULT: '#7C3AED',
+              light: '#8B5CF6',
+              soft: '#EDE9FE',
+            },
+            creamInput: '#FAF5FF',
+            acctBlue: '#5B21B6',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Clean violet-tinted editable input styling */
+    .editable-input {
+      background-color: #FAF5FF;
+      color: #5B21B6;
+      font-weight: 600;
+      border: 1px solid #DDD6FE;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .editable-input::placeholder {
+      color: #A78BFA;
+      font-weight: 400;
+    }
+    .editable-input:focus {
+      outline: none;
+      border-color: #7C3AED;
+      box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.25);
+    }
+
+    /* Smooth tab panel transitions */
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.2s ease-out;
+    }
+    .tab-panel.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Print styles for clean thesis appendix output */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+        font-size: 11px !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      header {
+        background: #FFFFFF !important;
+        color: #4C1D95 !important;
+        border-bottom: 2px solid #4C1D95 !important;
+        box-shadow: none !important;
+        position: static !important;
+      }
+      header h1 {
+        color: #4C1D95 !important;
+      }
+      header p {
+        color: #475569 !important;
+      }
+      .tab-panel {
+        display: none !important;
+      }
+      .tab-panel.active {
+        display: block !important;
+      }
+      .print-card {
+        box-shadow: none !important;
+        border: 1px solid #CBD5E1 !important;
+      }
+      .editable-input {
+        background-color: #FFFFFF !important;
+        border: none !important;
+        color: #0F172A !important;
+        padding: 0 2px !important;
+      }
+      table {
+        border-collapse: collapse !important;
+        width: 100% !important;
+      }
+      th, td {
+        border: 1px solid #CBD5E1 !important;
+        padding: 4px 6px !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[#F5F3FF] text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Sticky Header -->
+  <header class="bg-navy text-white shadow-md sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <!-- Inline SVG Logo Mark -->
+          <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6 text-violet-200" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 12c2.5-4.5 6.5-6.5 11.5-5.5 2.5.5 4.5 2 6.5 5.5-2 3.5-4 5-6.5 5.5C9.5 18.5 5.5 16.5 3 12z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14.5 12h.01M3 12L1 9m2 3l-2 3" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-tight">F.I.S.H: BATCH VS. BULK</h1>
+            <p class="text-xs sm:text-sm text-violet-100 font-medium">Financial Information Sheet of Harvesting: Batch vs. Bulk — Poblacion, Buhi, Camarines Sur</p>
+          </div>
+        </div>
+
+        <!-- Global Action Buttons -->
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <button id="btnClearAll" type="button"
+            class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white/10 hover:bg-rose-500/80 border border-white/20 transition cursor-pointer flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            Clear All
+          </button>
+          <button id="btnPrint" type="button"
+            class="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-slateBlue hover:bg-slateBlue-light text-white border border-violet-300/30 shadow-sm transition cursor-pointer flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+            Print Worksheet
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex space-x-1 border-t border-white/15 pt-1 overflow-x-auto no-print" aria-label="Main Tabs">
+        <button data-tab="worksheet" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-lg transition whitespace-nowrap cursor-pointer bg-[#F5F3FF] text-navy">
+          F.I.S.H. Worksheet
+        </button>
+        <button data-tab="dashboard" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-lg transition whitespace-nowrap cursor-pointer text-violet-100 hover:bg-white/10">
+          Dashboard &amp; Charts
+        </button>
+        <button data-tab="harvest" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-lg transition whitespace-nowrap cursor-pointer text-violet-100 hover:bg-white/10">
+          H.A.R.V.E.S.T. Assessment
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 space-y-6">
+
+    <!-- =================================================== -->
+    <!-- TAB 1: F.I.S.H. WORKSHEET                           -->
+    <!-- =================================================== -->
+    <section id="tab-worksheet" class="tab-panel active space-y-5">
+
+      <!-- Operator Profile / Metadata Bar (Blank with placeholders) -->
+      <div class="bg-white rounded-xl shadow-sm border border-[#DDD6FE] p-4 sm:p-5 print-card">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div>
+            <label for="opName" class="block text-xs font-bold text-navy mb-1">Operator Name:</label>
+            <input id="opName" type="text" placeholder="Enter operator name"
+              class="editable-input w-full px-3 py-2 text-sm rounded-lg" />
+          </div>
+          <div>
+            <label for="opCages" class="block text-xs font-bold text-navy mb-1">No. of Cages Managed:</label>
+            <input id="opCages" type="number" min="0" placeholder="0"
+              class="editable-input w-full px-3 py-2 text-sm rounded-lg" />
+            <p class="text-[11px] text-slate-500 mt-1">Auto-classifies: 1–4 Small, 5–8 Medium, 9+ Large</p>
+          </div>
+          <div>
+            <span class="block text-xs font-bold text-navy mb-1">Scale:</span>
+            <div class="flex items-center gap-2 pt-0.5" role="group" aria-label="Scale">
+              <label class="flex-1 cursor-pointer">
+                <input type="radio" name="opScale" value="Small" class="sr-only peer" />
+                <div class="text-center text-xs font-semibold py-2 px-1.5 rounded-lg border border-[#DDD6FE] text-slate-600 peer-checked:bg-[#6D28D9] peer-checked:text-white peer-checked:border-[#6D28D9] peer-checked:font-bold transition">
+                  <span class="scale-check hidden mr-0.5">✓</span>Small <span class="text-[10px] opacity-85">(1–4)</span>
+                </div>
+              </label>
+              <label class="flex-1 cursor-pointer">
+                <input type="radio" name="opScale" value="Medium" class="sr-only peer" />
+                <div class="text-center text-xs font-semibold py-2 px-1.5 rounded-lg border border-[#DDD6FE] text-slate-600 peer-checked:bg-[#6D28D9] peer-checked:text-white peer-checked:border-[#6D28D9] peer-checked:font-bold transition">
+                  <span class="scale-check hidden mr-0.5">✓</span>Medium <span class="text-[10px] opacity-85">(5–8)</span>
+                </div>
+              </label>
+              <label class="flex-1 cursor-pointer">
+                <input type="radio" name="opScale" value="Large" class="sr-only peer" />
+                <div class="text-center text-xs font-semibold py-2 px-1.5 rounded-lg border border-[#DDD6FE] text-slate-600 peer-checked:bg-[#6D28D9] peer-checked:text-white peer-checked:border-[#6D28D9] peer-checked:font-bold transition">
+                  <span class="scale-check hidden mr-0.5">✓</span>Large <span class="text-[10px] opacity-85">(9+)</span>
+                </div>
+              </label>
+            </div>
+          </div>
+          <div>
+            <label for="opCycle" class="block text-xs font-bold text-navy mb-1">Production Cycle:</label>
+            <input id="opCycle" type="text" placeholder="e.g. 4 Months"
+              class="editable-input w-full px-3 py-2 text-sm rounded-lg" />
+          </div>
+          <div>
+            <label for="opFingerlings" class="block text-xs font-bold text-navy mb-1">Fingerlings Qty:</label>
+            <input id="opFingerlings" type="number" min="0" placeholder="0"
+              class="editable-input w-full px-3 py-2 text-sm rounded-lg" />
+          </div>
+          <div>
+            <label for="opDate" class="block text-xs font-bold text-navy mb-1">Date Prepared:</label>
+            <input id="opDate" type="date"
+              class="editable-input w-full px-3 py-2 text-sm rounded-lg" />
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Summary Cards (Starting at ₱0.00 / 0.00% / 0.00x) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-xl shadow-sm border border-[#DDD6FE] p-4 border-l-4 border-l-navy print-card">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Estimated Sales</p>
+          <p id="kpiSalesBatch" class="text-lg font-extrabold text-navy mt-1 tabular-nums">Batch: ₱0.00</p>
+          <p id="kpiSalesBulk" class="text-xs font-semibold text-slateBlue mt-0.5 tabular-nums">Bulk: ₱0.00</p>
+        </div>
+        <div class="bg-white rounded-xl shadow-sm border border-[#DDD6FE] p-4 border-l-4 border-l-slateBlue print-card">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Net Income</p>
+          <p id="kpiNetBatch" class="text-lg font-extrabold text-navy mt-1 tabular-nums">Batch: ₱0.00</p>
+          <p id="kpiNetBulk" class="text-xs font-semibold text-slateBlue mt-0.5 tabular-nums">Bulk: ₱0.00</p>
+        </div>
+        <div class="bg-white rounded-xl shadow-sm border border-[#DDD6FE] p-4 border-l-4 border-l-[#A78BFA] print-card">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Profit Margin (%)</p>
+          <p id="kpiMarginBatch" class="text-lg font-extrabold text-navy mt-1 tabular-nums">Batch: 0.00%</p>
+          <p id="kpiMarginBulk" class="text-xs font-semibold text-slateBlue mt-0.5 tabular-nums">Bulk: 0.00%</p>
+        </div>
+        <div class="bg-white rounded-xl shadow-sm border border-[#DDD6FE] p-4 border-l-4 border-l-emerald-600 print-card">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Benefit-Cost Ratio (BCR)</p>
+          <p id="kpiBcrBatch" class="text-lg font-extrabold text-navy mt-1 tabular-nums">Batch: 0.00x</p>
+          <p id="kpiBcrBulk" class="text-xs font-semibold text-slateBlue mt-0.5 tabular-nums">Bulk: 0.00x</p>
+        </div>
+      </div>
+
+      <!-- Legend Banner -->
+      <div class="bg-slateBlue-soft border border-[#DDD6FE] rounded-xl px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-navy no-print">
+        <span><strong>Blank Template Ready:</strong> Type your own figures into any highlighted lavender cell below. All totals, differences, ratios, and charts update automatically.</span>
+        <span class="inline-flex items-center gap-1.5 font-semibold shrink-0">
+          <span class="w-3.5 h-3.5 rounded bg-creamInput border border-[#DDD6FE] inline-block"></span> Editable Input Cell
+        </span>
+      </div>
+
+      <!-- Main Comparative Table -->
+      <div class="bg-white rounded-xl shadow-sm border border-[#DDD6FE] overflow-hidden print-card">
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[780px] text-xs sm:text-[13px] border-collapse">
+            <thead>
+              <tr class="bg-navy text-white uppercase tracking-wider text-xs">
+                <th class="text-left px-4 py-3 font-bold border-r border-white/15 w-[40%]">FINANCIAL LINE ITEMS</th>
+                <th class="text-right px-4 py-3 font-bold border-r border-white/15 bg-navy-light w-[20%]">BATCH HARVESTING</th>
+                <th class="text-right px-4 py-3 font-bold border-r border-white/15 bg-slateBlue w-[20%]">BULK HARVESTING</th>
+                <th class="text-right px-4 py-3 font-bold w-[20%]">DIFFERENCE <span class="font-normal normal-case text-violet-200">(Batch − Bulk)</span></th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#EDE9FE]">
+
+              <!-- I. ESTIMATED SALES (PRICING) -->
+              <tr class="bg-[#EDE9FE]/80 font-bold text-navy">
+                <td colspan="4" class="px-4 py-2 uppercase tracking-wide text-xs">I. ESTIMATED SALES (PRICING)</td>
+              </tr>
+
+              <!-- Batch 1 -->
+              <tr class="hover:bg-[#FAF5FF]/60">
+                <td class="px-4 py-2 border-r border-[#EDE9FE]">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="font-medium text-slate-800 mr-1">Batch 1:</span>
+                    <input id="b1_kg" type="number" step="any" min="0" placeholder="0" class="calc-input editable-input w-16 text-center px-1.5 py-0.5 rounded text-xs tabular-nums" />
+                    <span class="text-slate-500">kg × ₱</span>
+                    <input id="b1_price" type="number" step="any" min="0" placeholder="0" class="calc-input editable-input w-16 text-center px-1.5 py-0.5 rounded text-xs tabular-nums" />
+                    <span class="text-slate-500">/ kg</span>
+                  </div>
+                </td>
+                <td id="b1_total" class="px-4 py-2 text-right font-semibold text-navy border-r border-[#EDE9FE] tabular-nums">₱0.00</td>
+                <td class="px-4 py-2 text-right text-slate-400 border-r border-[#EDE9FE]">—</td>
+                <td class="px-4 py-2 text-right text-slate-400">—</td>
+              </tr>
+
+              <!-- Batch 2 -->
+              <tr class="hover:bg-[#FAF5FF]/60">
+                <td class="px-4 py-2 border-r border-[#EDE9FE]">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="font-medium text-slate-800 mr-1">Batch 2:</span>
+                    <input id="b2_kg" type="number" step="any" min="0" placeholder="0" class="calc-input editable-input w-16 text-center px-1.5 py-0.5 rounded text-xs tabular-nums" />
+                    <span class="text-slate-500">kg × ₱</span>
+                    <input id="b2_price" type="number" step="any" min="0" placeholder="0" class="calc-input editable-input w-16 text-center px-1.5 py-0.5 rounded text-xs tabular-nums" />
+                    <span class="text-slate-500">/ kg</span>
+                  </div>
+                </td>
+                <td id="b2_total" class="px-4 py-2 text-right font-semibold text-navy border-r border-[#EDE9FE] tabular-nums">₱0.00</td>
+                <td class="px-4 py-2 text-right text-slate-400 border-r border-[#EDE9FE]">—</td>
+                <td class="px-4 py-2 text-right text-slate-400">—</td>
+              </tr>
+
+              <!-- Batch 3 -->
+              <tr class="hover:bg-[#FAF5FF]/60">
+                <td class="px-4 py-2 border-r border-[#EDE9FE]">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="font-medium text-slate-800 mr-1">Batch 3:</span>
+                    <input id="b3_kg" type="number" step="any" min="0" placeholder="0" class="calc-input editable-input w-16 text-center px-1.5 py-0.5 rounded text-xs tabular-nums" />
+                    <span class="text-slate-500">kg × ₱</span>
+                    <input id="b3_price" type="number" step="any" min="0" placeholder="0" class="calc-input editable-input w-16 text-center px-1.5 py-0.5 rounded text-xs tabular-nums" />
+                    <span class="text-slate-500">/ kg</span>
+                  </div>
+                </td>
+                <td id="b3_total" class="px-4 py-2 text-right font-semibold text-navy border-r border-[#EDE9FE] tabular-nums">₱0.00</td>
+                <td class="px-4 py-2 text-right text-slate-400 border-r border-[#EDE9FE]">—</td>
+                <td class="px-4 py-2 text-right text-slate-400">—</td>
+              </tr>
+
+              <!-- Batch 4 -->
+              <tr class="hover:bg-[#FAF5FF]/60">
+                <td class="px-4 py-2 border-r border-[#EDE9FE]">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="font-medium text-slate-800 mr-1">Batch 4:</span>
+                    <input id="b4_kg" type="number" step="any" min="0" placeholder="0" class="calc-input editable-input w-16 text-center px-1.5 py-0.5 rounded text-xs tabular-nums" />
+                    <span class="text-slate-500">kg × ₱</span>
+                    <input id="b4_price" type="number" step="any" min="0" placeholder="0" class="calc-input editable-input w-16 text-center px-1.5 py-0.5 rounded text-xs tabular-nums" />
+                    <span class="text-slate-500">/ kg</span>
+                  </div>
+                </td>
+                <td id="b4_total" class="px-4 py-2 text-right font-semibold text-navy border-r border-[#EDE9FE] tabular-nums">₱0.00</td>
+                <td class="px-4 py-2 text-right text-slate-400 border-r border-[#EDE9FE]">—</td>
+                <td class="px-4 py-2 text-right text-slate-400">—</td>
+              </tr>
+
+              <!-- One-Time Full Harvest -->
+              <tr class="hover:bg-[#FAF5FF]/60">
+                <td class="px-4 py-2 border-r border-[#EDE9FE]">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="font-medium text-slate-800 mr-1">One-Time Full Harvest:</span>
+                    <input id="k1_kg" type="number" step="any" min="0" placeholder="0" class="calc-input editable-input w-16 text-center px-1.5 py-0.5 rounded text-xs tabular-nums" />
+                    <span class="text-slate-500">kg × ₱</span>
+                    <input id="k1_price" type="number" step="any" min="0" placeholder="0" class="calc-input editable-input w-16 text-center px-1.5 py-0.5 rounded text-xs tabular-nums" />
+                    <span class="text-slate-500">/ kg</span>
+                  </div>
+                </td>
+                <td class="px-4 py-2 text-right text-slate-400 border-r border-[#EDE9FE]">—</td>
+                <td id="k1_total" class="px-4 py-2 text-right font-semibold text-slateBlue border-r border-[#EDE9FE] tabular-nums">₱0.00</td>
+                <td class="px-4 py-2 text-right text-slate-400">—</td>
+              </tr>
+
+              <!-- TOTAL ESTIMATED SALES -->
+              <tr class="bg-slateBlue-soft font-bold text-navy border-t-2 border-navy/20">
+                <td class="px-4 py-2.5 border-r border-[#DDD6FE]">
+                  TOTAL ESTIMATED SALES
+                  <span id="salesKgHint" class="block text-[11px] font-normal text-slate-600">Batch: 0 kg | Bulk: 0 kg</span>
+                </td>
+                <td id="b_total_sales" class="px-4 py-2.5 text-right border-r border-[#DDD6FE] tabular-nums">₱0.00</td>
+                <td id="k_total_sales" class="px-4 py-2.5 text-right border-r border-[#DDD6FE] tabular-nums">₱0.00</td>
+                <td id="d_total_sales" class="px-4 py-2.5 text-right tabular-nums">₱0.00</td>
+              </tr>
+
+              <!-- Average Selling Price per kg -->
+              <tr class="bg-[#FAF5FF] italic text-slate-700">
+                <td class="px-4 py-2 border-r border-[#EDE9FE]">Average Selling Price per kg <span class="text-[11px] text-slate-500">(Total Sales ÷ Total kg)</span></td>
+                <td id="b_avg_price" class="px-4 py-2 text-right font-semibold border-r border-[#EDE9FE] tabular-nums">₱0.00 / kg</td>
+                <td id="k_avg_price" class="px-4 py-2 text-right font-semibold border-r border-[#EDE9FE] tabular-nums">₱0.00 / kg</td>
+                <td id="d_avg_price" class="px-4 py-2 text-right font-semibold tabular-nums">₱0.00 / kg</td>
+              </tr>
+
+              <!-- II. ESTIMATED PRODUCTION & HARVEST COSTS -->
+              <tr class="bg-[#EDE9FE]/80 font-bold text-navy">
+                <td colspan="4" class="px-4 py-2 uppercase tracking-wide text-xs">II. ESTIMATED PRODUCTION &amp; HARVEST COSTS</td>
+              </tr>
+
+              <!-- A. Variable Costs -->
+              <tr class="bg-[#F5F3FF] font-semibold text-navy">
+                <td colspan="4" class="px-4 py-1.5 text-xs">A. Variable Costs</td>
+              </tr>
+
+              <!-- Feeds -->
+              <tr class="hover:bg-[#FAF5FF]/60">
+                <td class="px-4 py-2.5 border-r border-[#EDE9FE]">
+                  <p class="font-medium text-slate-800">Feeds (kg/sacks × Price)</p>
+                  <p class="text-[11px] text-slate-500">Enter quantity and price per kg/sack</p>
+                </td>
+                <td class="px-3 py-2 border-r border-[#EDE9FE] text-right">
+                  <div class="flex items-center justify-end gap-1 mb-1">
+                    <input id="b_feeds_q" type="number" step="any" min="0" placeholder="0" class="calc-input editable-input w-16 text-center px-1 py-0.5 rounded text-xs tabular-nums" />
+                    <span class="text-slate-400">×₱</span>
+                    <input id="b_feeds_p" type="number" step="any" min="0" placeholder="0" class="calc-input editable-input w-14 text-center px-1 py-0.5 rounded text-xs tabular-nums" />
+                  </div>
+                  <div id="b_feeds_t" class="font-semibold text-navy tabular-nums">₱0.00</div>
+                </td>
+                <td class="px-3 py-2 border-r border-[#EDE9FE] text-right">
+                  <div class="flex items-center justify-end gap-1 mb-1">
+                    <input id="k_feeds_q" type="number" step="any" min="0" placeholder="0" class="calc-input editable-input w-16 text-center px-1 py-0.5 rounded text-xs tabular-nums" />
+                    <span class="text-slate-400">×₱</span>
+                    <input id="k_feeds_p" type="number" step="any" min="0" placeholder="0" class="calc-input editable-input w-14 text-center px-1 py-0.5 rounded text-xs tabular-nums" />
+                  </div>
+                  <div id="k_feeds_t" class="font-semibold text-slateBlue tabular-nums">₱0.00</div>
+                </td>
+                <td id="d_feeds" class="px-4 py-2 text-right font-semibold tabular-nums">₱0.00</td>
+              </tr>
+
+              <!-- Harvesting Labor -->
+              <tr class="hover:bg-[#FAF5FF]/60">
+                <td class="px-4 py-2.5 border-r border-[#EDE9FE]">
+                  <p class="font-medium text-slate-800">Harvesting Labor (workers × rate × harvests)</p>
+                  <p class="text-[11px] text-slate-500">Workers × rate per worker × no. of harvests</p>
+                </td>
+                <td class="px-3 py-2 border-r border-[#EDE9FE] text-right">
+                  <div class="flex items-center justify-end gap-1 mb-1">
+                    <input id="b_labor_w" type="number" step="any" min="0" placeholder="0" class="calc-input editable-input w-11 text-center px-1 py-0.5 rounded text-xs tabular-nums" title="Workers" />
+                    <span class="text-slate-400">×₱</span>
+                    <input id="b_labor_r" type="number" step="any" min="0" placeholder="0" class="calc-input editable-input w-14 text-center px-1 py-0.5 rounded text-xs tabular-nums" title="Rate" />
+                    <span class="text-slate-400">×</span>
+                    <input id="b_labor_h" type="number" step="any" min="0" placeholder="0" class="calc-input editable-input w-10 text-center px-1 py-0.5 rounded text-xs tabular-nums" title="Harvests" />
+                  </div>
+                  <div id="b_labor_t" class="font-semibold text-navy tabular-nums">₱0.00</div>
+                </td>
+                <td class="px-3 py-2 border-r border-[#EDE9FE] text-right">
+                  <div class="flex items-center justify-end gap-1 mb-1">
+                    <input id="k_labor_w" type="number" step="any" min="0" placeholder="0" class="calc-input editable-input w-11 text-center px-1 py-0.5 rounded text-xs tabular-nums" title="Workers" />
+                    <span class="text-slate-400">×₱</span>
+                    <input id="k_labor_r" type="number" step="any" min="0" placeholder="0" class="calc-input editable-input w-14 text-center px-1 py-0.5 rounded text-xs tabular-nums" title="Rate" />
+                    <span class="text-slate-400">×</span>
+                    <input id="k_labor_h" type="number" step="any" min="0" placeholder="0" class="calc-input editable-input w-10 text-center px-1 py-0.5 rounded text-xs tabular-nums" title="Harvests" />
+                  </div>
+                  <div id="k_labor_t" class="font-semibold text-slateBlue tabular-nums">₱0.00</div>
+                </td>
+                <td id="d_labor" class="px-4 py-2 text-right font-semibold tabular-nums">₱0.00</td>
+              </tr>
+
+              <!-- Fuel & Transportation -->
+              <tr class="hover:bg-[#FAF5FF]/60">
+                <td class="px-4 py-2.5 border-r border-[#EDE9FE]">
+                  <p class="font-medium text-slate-800">Fuel &amp; Transportation (liters × price × trips)</p>
+                  <p class="text-[11px] text-slate-500">Liters × price per liter × no. of trips</p>
+                </td>
+                <td class="px-3 py-2 border-r border-[#EDE9FE] text-right">
+                  <div class="flex items-center justify-end gap-1 mb-1">
+                    <input id="b_fuel_l" type="number" step="any" min="0" placeholder="0" class="calc-input editable-input w-11 text-center px-1 py-0.5 rounded text-xs tabular-nums" title="Liters" />
+                    <span class="text-slate-400">×₱</span>
+                    <input id="b_fuel_p" type="number" step="any" min="0" placeholder="0" class="calc-input editable-input w-14 text-center px-1 py-0.5 rounded text-xs tabular-nums" title="Price" />
+                    <span class="text-slate-400">×</span>
+                    <input id="b_fuel_t_cnt" type="number" step="any" min="0" placeholder="0" class="calc-input editable-input w-10 text-center px-1 py-0.5 rounded text-xs tabular-nums" title="Trips" />
+                  </div>
+                  <div id="b_fuel_t" class="font-semibold text-navy tabular-nums">₱0.00</div>
+                </td>
+                <td class="px-3 py-2 border-r border-[#EDE9FE] text-right">
+                  <div class="flex items-center justify-end gap-1 mb-1">
+                    <input id="k_fuel_l" type="number" step="any" min="0" placeholder="0" class="calc-input editable-input w-11 text-center px-1 py-0.5 rounded text-xs tabular-nums" title="Liters" />
+                    <span class="text-slate-400">×₱</span>
+                    <input id="k_fuel_p" type="number" step="any" min="0" placeholder="0" class="calc-input editable-input w-14 text-center px-1 py-0.5 rounded text-xs tabular-nums" title="Price" />
+                    <span class="text-slate-400">×</span>
+                    <input id="k_fuel_t_cnt" type="number" step="any" min="0" placeholder="0" class="calc-input editable-input w-10 text-center px-1 py-0.5 rounded text-xs tabular-nums" title="Trips" />
+                  </div>
+                  <div id="k_fuel_t" class="font-semibold text-slateBlue tabular-nums">₱0.00</div>
+                </td>
+                <td id="d_fuel" class="px-4 py-2 text-right font-semibold tabular-nums">₱0.00</td>
+              </tr>
+
+              <!-- Subtotal: Estimated Variable Costs -->
+              <tr class="bg-[#FAF5FF] font-bold text-slate-800">
+                <td class="px-4 py-2 border-r border-[#EDE9FE]">Subtotal: Estimated Variable Costs</td>
+                <td id="b_var_sub" class="px-4 py-2 text-right border-r border-[#EDE9FE] tabular-nums">₱0.00</td>
+                <td id="k_var_sub" class="px-4 py-2 text-right border-r border-[#EDE9FE] tabular-nums">₱0.00</td>
+                <td id="d_var_sub" class="px-4 py-2 text-right tabular-nums">₱0.00</td>
+              </tr>
+
+              <!-- B. Fixed & Maintenance Costs -->
+              <tr class="bg-[#F5F3FF] font-semibold text-navy">
+                <td colspan="4" class="px-4 py-1.5 text-xs">B. Fixed &amp; Maintenance Costs</td>
+              </tr>
+
+              <!-- Fingerlings -->
+              <tr class="hover:bg-[#FAF5FF]/60">
+                <td class="px-4 py-2 border-r border-[#EDE9FE] font-medium text-slate-800">Fingerlings</td>
+                <td class="px-3 py-1.5 border-r border-[#EDE9FE] text-right">
+                  <input id="b_fing" type="number" step="any" min="0" placeholder="0" class="calc-input editable-input w-32 text-right px-2 py-1 rounded text-xs tabular-nums" />
+                </td>
+                <td class="px-3 py-1.5 border-r border-[#EDE9FE] text-right">
+                  <input id="k_fing" type="number" step="any" min="0" placeholder="0" class="calc-input editable-input w-32 text-right px-2 py-1 rounded text-xs tabular-nums" />
+                </td>
+                <td id="d_fing" class="px-4 py-2 text-right font-semibold tabular-nums">₱0.00</td>
+              </tr>
+
+              <!-- Cage & Net Maintenance / Harvesting Tools -->
+              <tr class="hover:bg-[#FAF5FF]/60">
+                <td class="px-4 py-2 border-r border-[#EDE9FE] font-medium text-slate-800">Cage &amp; Net Maintenance / Harvesting Tools</td>
+                <td class="px-3 py-1.5 border-r border-[#EDE9FE] text-right">
+                  <input id="b_maint" type="number" step="any" min="0" placeholder="0" class="calc-input editable-input w-32 text-right px-2 py-1 rounded text-xs tabular-nums" />
+                </td>
+                <td class="px-3 py-1.5 border-r border-[#EDE9FE] text-right">
+                  <input id="k_maint" type="number" step="any" min="0" placeholder="0" class="calc-input editable-input w-32 text-right px-2 py-1 rounded text-xs tabular-nums" />
+                </td>
+                <td id="d_maint" class="px-4 py-2 text-right font-semibold tabular-nums">₱0.00</td>
+              </tr>
+
+              <!-- Subtotal: Estimated Fixed Costs -->
+              <tr class="bg-[#FAF5FF] font-bold text-slate-800">
+                <td class="px-4 py-2 border-r border-[#EDE9FE]">Subtotal: Estimated Fixed Costs</td>
+                <td id="b_fix_sub" class="px-4 py-2 text-right border-r border-[#EDE9FE] tabular-nums">₱0.00</td>
+                <td id="k_fix_sub" class="px-4 py-2 text-right border-r border-[#EDE9FE] tabular-nums">₱0.00</td>
+                <td id="d_fix_sub" class="px-4 py-2 text-right tabular-nums">₱0.00</td>
+              </tr>
+
+              <!-- TOTAL ESTIMATED COSTS -->
+              <tr class="bg-slateBlue-soft font-bold text-navy border-t-2 border-navy/20">
+                <td class="px-4 py-2.5 border-r border-[#DDD6FE]">TOTAL ESTIMATED COSTS</td>
+                <td id="b_total_costs" class="px-4 py-2.5 text-right border-r border-[#DDD6FE] tabular-nums">₱0.00</td>
+                <td id="k_total_costs" class="px-4 py-2.5 text-right border-r border-[#DDD6FE] tabular-nums">₱0.00</td>
+                <td id="d_total_costs" class="px-4 py-2.5 text-right tabular-nums">₱0.00</td>
+              </tr>
+
+              <!-- III. PROFITABILITY & VIABILITY INDICATORS -->
+              <tr class="bg-[#EDE9FE]/80 font-bold text-navy">
+                <td colspan="4" class="px-4 py-2 uppercase tracking-wide text-xs">III. PROFITABILITY &amp; VIABILITY INDICATORS</td>
+              </tr>
+
+              <!-- GROSS PROFIT -->
+              <tr class="bg-[#FAF5FF] font-bold text-slate-800">
+                <td class="px-4 py-2 border-r border-[#EDE9FE]">
+                  GROSS PROFIT <span class="font-normal text-slate-500 text-[11px]">(Total Sales − Variable Costs)</span>
+                </td>
+                <td id="b_gross" class="px-4 py-2 text-right border-r border-[#EDE9FE] tabular-nums">₱0.00</td>
+                <td id="k_gross" class="px-4 py-2 text-right border-r border-[#EDE9FE] tabular-nums">₱0.00</td>
+                <td id="d_gross" class="px-4 py-2 text-right tabular-nums">₱0.00</td>
+              </tr>
+
+              <!-- Less: Other Expenses / Loan Interest -->
+              <tr class="hover:bg-[#FAF5FF]/60">
+                <td class="px-4 py-2 border-r border-[#EDE9FE] font-medium text-slate-800">Less: Other Expenses / Loan Interest</td>
+                <td class="px-3 py-1.5 border-r border-[#EDE9FE] text-right">
+                  <input id="b_other" type="number" step="any" min="0" placeholder="0" class="calc-input editable-input w-32 text-right px-2 py-1 rounded text-xs tabular-nums" />
+                </td>
+                <td class="px-3 py-1.5 border-r border-[#EDE9FE] text-right">
+                  <input id="k_other" type="number" step="any" min="0" placeholder="0" class="calc-input editable-input w-32 text-right px-2 py-1 rounded text-xs tabular-nums" />
+                </td>
+                <td id="d_other" class="px-4 py-2 text-right font-semibold tabular-nums">₱0.00</td>
+              </tr>
+
+              <!-- NET INCOME -->
+              <tr class="bg-navy text-white font-bold text-sm">
+                <td class="px-4 py-3 border-r border-white/15">
+                  NET INCOME <span class="font-normal text-violet-200 text-xs">(Total Sales − Total Costs − Other Exp.)</span>
+                </td>
+                <td id="b_net" class="px-4 py-3 text-right border-r border-white/15 tabular-nums">₱0.00</td>
+                <td id="k_net" class="px-4 py-3 text-right border-r border-white/15 tabular-nums">₱0.00</td>
+                <td id="d_net" class="px-4 py-3 text-right tabular-nums">₱0.00</td>
+              </tr>
+
+              <!-- Profit Margin (%) -->
+              <tr class="bg-emerald-50/70 font-semibold text-slate-800">
+                <td class="px-4 py-2 border-r border-[#EDE9FE]">Profit Margin (%) <span class="font-normal text-slate-500 text-[11px]">[Net Income ÷ Total Sales × 100]</span></td>
+                <td id="b_margin" class="px-4 py-2 text-right border-r border-[#EDE9FE] tabular-nums">0.00%</td>
+                <td id="k_margin" class="px-4 py-2 text-right border-r border-[#EDE9FE] tabular-nums">0.00%</td>
+                <td id="d_margin" class="px-4 py-2 text-right tabular-nums">0.00%</td>
+              </tr>
+
+              <!-- Benefit-Cost Ratio (BCR) -->
+              <tr class="bg-emerald-50/70 font-semibold text-slate-800">
+                <td class="px-4 py-2 border-r border-[#EDE9FE]">Benefit-Cost Ratio (BCR) <span class="font-normal text-slate-500 text-[11px]">[Total Sales ÷ Total Costs]</span></td>
+                <td id="b_bcr" class="px-4 py-2 text-right border-r border-[#EDE9FE] tabular-nums">0.00x</td>
+                <td id="k_bcr" class="px-4 py-2 text-right border-r border-[#EDE9FE] tabular-nums">0.00x</td>
+                <td id="d_bcr" class="px-4 py-2 text-right tabular-nums">0.00x</td>
+              </tr>
+
+              <!-- Cash Flow Timing -->
+              <tr class="bg-[#FAF5FF] text-slate-700">
+                <td class="px-4 py-2 font-semibold border-r border-[#EDE9FE]">Cash Flow Timing</td>
+                <td class="px-4 py-2 text-right font-semibold text-navy border-r border-[#EDE9FE]">Staggered / Regular</td>
+                <td class="px-4 py-2 text-right font-semibold text-slateBlue border-r border-[#EDE9FE]">One-Time Lump Sum</td>
+                <td class="px-4 py-2 text-right text-slate-400">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================== -->
+    <!-- TAB 2: DASHBOARD & CHARTS                           -->
+    <!-- =================================================== -->
+    <section id="tab-dashboard" class="tab-panel space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Chart 1: Sales, Costs & Net Income -->
+        <div class="bg-white rounded-xl shadow-sm border border-[#DDD6FE] p-5 print-card">
+          <div class="mb-4">
+            <h2 class="text-sm font-bold text-navy">Sales, Costs &amp; Net Income (Batch vs. Bulk)</h2>
+            <p class="text-xs text-slate-500">Grouped bar comparison in Philippine Pesos (₱), updated live as you enter figures.</p>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="chartSummary"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 2: Cost Breakdown Comparison -->
+        <div class="bg-white rounded-xl shadow-sm border border-[#DDD6FE] p-5 print-card">
+          <div class="mb-4">
+            <h2 class="text-sm font-bold text-navy">Cost Breakdown Comparison (₱)</h2>
+            <p class="text-xs text-slate-500">Itemized variable and fixed expenses for Batch vs. Bulk harvesting.</p>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="chartCosts"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Auto-scored Key Viability Ratio Comparison Table -->
+      <div class="bg-white rounded-xl shadow-sm border border-[#DDD6FE] overflow-hidden print-card">
+        <div class="px-5 py-4 border-b border-[#EDE9FE]">
+          <h2 class="text-sm font-bold text-navy">Key Viability Ratio Comparison</h2>
+          <p class="text-xs text-slate-500">Auto-scored financial comparison evaluating Pricing, Profitability, and Cost Efficiency.</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-navy text-white text-xs uppercase tracking-wider">
+              <tr>
+                <th class="px-5 py-3">Financial Indicator</th>
+                <th class="px-5 py-3 text-right">Batch Harvesting</th>
+                <th class="px-5 py-3 text-right">Bulk Harvesting</th>
+                <th class="px-5 py-3 text-center">Better Strategy</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#EDE9FE]">
+              <tr class="hover:bg-[#FAF5FF]/60">
+                <td class="px-5 py-3 font-medium text-slate-800">Average Selling Price per kg</td>
+                <td id="dash_b_price" class="px-5 py-3 text-right font-semibold tabular-nums">₱0.00 / kg</td>
+                <td id="dash_k_price" class="px-5 py-3 text-right font-semibold tabular-nums">₱0.00 / kg</td>
+                <td id="dash_w_price" class="px-5 py-3 text-center text-slate-400">—</td>
+              </tr>
+              <tr class="hover:bg-[#FAF5FF]/60">
+                <td class="px-5 py-3 font-medium text-slate-800">Profit Margin (%)</td>
+                <td id="dash_b_margin" class="px-5 py-3 text-right font-semibold tabular-nums">0.00%</td>
+                <td id="dash_k_margin" class="px-5 py-3 text-right font-semibold tabular-nums">0.00%</td>
+                <td id="dash_w_margin" class="px-5 py-3 text-center text-slate-400">—</td>
+              </tr>
+              <tr class="hover:bg-[#FAF5FF]/60">
+                <td class="px-5 py-3 font-medium text-slate-800">Benefit-Cost Ratio (BCR)</td>
+                <td id="dash_b_bcr" class="px-5 py-3 text-right font-semibold tabular-nums">0.00x</td>
+                <td id="dash_k_bcr" class="px-5 py-3 text-right font-semibold tabular-nums">0.00x</td>
+                <td id="dash_w_bcr" class="px-5 py-3 text-center text-slate-400">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================== -->
+    <!-- TAB 3: H.A.R.V.E.S.T. ASSESSMENT                    -->
+    <!-- =================================================== -->
+    <section id="tab-harvest" class="tab-panel space-y-6">
+
+      <!-- Assessment Header Card -->
+      <div class="bg-white rounded-xl shadow-sm border border-[#DDD6FE] p-5 sm:p-6 print-card">
+        <div class="text-center max-w-3xl mx-auto mb-5">
+          <h2 class="text-2xl font-extrabold text-navy tracking-wide">H.A.R.V.E.S.T.</h2>
+          <p class="text-sm font-semibold text-slateBlue mt-0.5">
+            Harvesting Assessment and Recommendation Via Evaluation of Operator's Situation and Trends
+          </p>
+        </div>
+
+        <!-- Verbatim Instructions -->
+        <div class="bg-slateBlue-soft border border-[#DDD6FE] rounded-xl p-4 text-xs sm:text-sm text-navy mb-5 leading-relaxed">
+          <strong>Instructions:</strong> Read each question and check the answer that applies to your current situation. Each answer has a corresponding point. After answering all the questions, add the points to determine which harvesting strategy is more suitable for your needs.<br />
+          <span class="inline-block mt-1.5 font-bold">Positive (+) score = Batch Harvesting | Negative (-) score = Bulk Harvesting.</span>
+        </div>
+
+        <!-- Synced Operator Info (Blank by default) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="hOpName" class="block text-xs font-bold text-navy mb-1">Operator's Name:</label>
+            <input id="hOpName" type="text" placeholder="Enter operator name"
+              class="editable-input w-full px-3 py-2 text-sm rounded-lg" />
+          </div>
+          <div>
+            <label for="hOpDate" class="block text-xs font-bold text-navy mb-1">Date:</label>
+            <input id="hOpDate" type="date"
+              class="editable-input w-full px-3 py-2 text-sm rounded-lg" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 10-Question Interactive Assessment Table -->
+      <div class="bg-white rounded-xl shadow-sm border border-[#DDD6FE] overflow-hidden print-card">
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[640px] text-xs sm:text-sm border-collapse">
+            <thead>
+              <tr class="bg-navy text-white uppercase tracking-wider text-xs">
+                <th class="text-left px-4 py-3 font-bold border-r border-white/15">QUESTION / CONSIDERATION</th>
+                <th class="text-center px-4 py-3 font-bold border-r border-white/15 bg-navy-light w-[140px]">BATCH (+1)</th>
+                <th class="text-center px-4 py-3 font-bold bg-slateBlue w-[140px]">BULK (-1)</th>
+              </tr>
+            </thead>
+            <tbody id="harvestQuestionsBody" class="divide-y divide-[#EDE9FE]">
+              <!-- Populated dynamically unchecked by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Live Scoring Summary & Assessment Results -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Points Summary -->
+        <div class="bg-white rounded-xl shadow-sm border border-[#DDD6FE] p-5 print-card">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-navy uppercase tracking-wide">Points</h3>
+            <button id="btnResetAssessment" type="button" class="px-3 py-1 text-xs font-semibold rounded-lg bg-slateBlue-soft text-navy hover:bg-[#DDD6FE] transition cursor-pointer no-print">
+              Reset Assessment
+            </button>
+          </div>
+          <table class="w-full text-sm border border-[#EDE9FE] rounded-lg overflow-hidden">
+            <tbody class="divide-y divide-[#EDE9FE]">
+              <tr>
+                <td class="px-4 py-2.5 font-medium text-slate-700">Batch Harvesting (+1)</td>
+                <td id="hScoreBatch" class="px-4 py-2.5 text-right font-bold text-navy tabular-nums">0</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-2.5 font-medium text-slate-700">Bulk Harvesting (-1)</td>
+                <td id="hScoreBulk" class="px-4 py-2.5 text-right font-bold text-slateBlue tabular-nums">0</td>
+              </tr>
+              <tr class="bg-slateBlue-soft">
+                <td class="px-4 py-3 font-bold text-navy">Final Score</td>
+                <td id="hScoreFinal" class="px-4 py-3 text-right text-lg font-extrabold text-navy tabular-nums">0</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Assessment Results Auto-Check -->
+        <div class="bg-white rounded-xl shadow-sm border border-[#DDD6FE] p-5 print-card">
+          <h3 class="text-sm font-bold text-navy uppercase tracking-wide mb-3">ASSESSMENT RESULTS</h3>
+          <p class="text-xs text-slate-500 mb-3">Recommended Strategy (automatically checked after you answer):</p>
+          <div class="space-y-2.5">
+            <div id="resPos" class="flex items-center gap-3 px-4 py-2.5 rounded-lg border border-[#EDE9FE] bg-[#FAF5FF] transition">
+              <span id="chkPos" class="w-5 h-5 rounded border border-[#A78BFA] flex items-center justify-center text-xs font-bold bg-white text-emerald-700"></span>
+              <span class="text-sm font-semibold text-slate-800">Positive (+) - Batch Harvesting</span>
+            </div>
+            <div id="resNeg" class="flex items-center gap-3 px-4 py-2.5 rounded-lg border border-[#EDE9FE] bg-[#FAF5FF] transition">
+              <span id="chkNeg" class="w-5 h-5 rounded border border-[#A78BFA] flex items-center justify-center text-xs font-bold bg-white text-slateBlue"></span>
+              <span class="text-sm font-semibold text-slate-800">Negative (-) - Bulk Harvesting</span>
+            </div>
+            <div id="resZero" class="flex items-center gap-3 px-4 py-2.5 rounded-lg border border-[#EDE9FE] bg-[#FAF5FF] transition">
+              <span id="chkZero" class="w-5 h-5 rounded border border-[#A78BFA] flex items-center justify-center text-xs font-bold bg-white text-amber-700"></span>
+              <span class="text-sm font-semibold text-slate-800">Zero (0) - Balanced Considerations</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interpretation of Results Box -->
+      <div class="bg-white rounded-xl shadow-sm border-2 border-navy/20 p-5 sm:p-6 space-y-3 print-card">
+        <h3 class="text-sm font-bold text-navy uppercase tracking-wide">INTERPRETATION OF RESULTS</h3>
+        <div class="space-y-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+          <p class="p-3 rounded-lg bg-emerald-50/70 border border-emerald-200/80">
+            <strong class="text-emerald-900">Positive Result (+):</strong> Batch Harvesting is more suitable based on your answers. It may better match your need for regular income, gradual selling, and selecting fish that are ready for harvest.
+          </p>
+          <p class="p-3 rounded-lg bg-[#EDE9FE]/70 border border-[#DDD6FE]">
+            <strong class="text-navy">Negative Result (-):</strong> Bulk Harvesting is more suitable based on your answers. It may better match your need for a large amount of money, bulk orders from buyers, or an immediate need to harvest.
+          </p>
+          <p class="p-3 rounded-lg bg-amber-50/70 border border-amber-200/80">
+            <strong class="text-amber-900">Zero Result (0):</strong> Neither of the two strategies has a clear advantage. It is best to also consider your financial worksheet, water conditions, market demand, and other circumstances before making a decision.
+          </p>
+        </div>
+        <p class="text-xs italic text-slate-600 pt-2 border-t border-[#EDE9FE]">
+          <strong>Note:</strong> The result is only a guide for choosing a harvesting strategy. Before making a decision, also consider the actual condition of your fish cage, your financial needs, market demand, and other factors.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 text-center text-xs text-slate-500 border-t border-[#DDD6FE] mt-4">
+    F.I.S.H: BATCH VS. BULK &amp; H.A.R.V.E.S.T. — Lake Buhi Tilapia Cage Operations Decision Tool (Blank Template)
+  </footer>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-lg bg-navy text-white text-xs font-semibold shadow-lg no-print">
+    Updated
+  </div>
+
+  <!-- Application Script -->
+  <script>
+    // Verbatim H.A.R.V.E.S.T. 10 questions (unchecked by default)
+    const HARVEST_QUESTIONS = [
+      { id: 1, q: "1. Do you need a large amount of money from a single sale?", batchLabel: "No", bulkLabel: "Yes" },
+      { id: 2, q: "2. Do you need a gradual but regular income from your fish?", batchLabel: "Yes", bulkLabel: "No" },
+      { id: 3, q: "3. Do you have a buyer who needs a large quantity of fish in a single transaction?", batchLabel: "No", bulkLabel: "Yes" },
+      { id: 4, q: "4. Do you have buyers who accept smaller quantities of fish on different selling dates?", batchLabel: "Yes", bulkLabel: "No" },
+      { id: 5, q: "5. Are the fish in your fish cage nearly the same size and ready to be sold at the same time?", batchLabel: "No", bulkLabel: "Yes" },
+      { id: 6, q: "6. Do you want to select only the fish that have reached the required size for sale while allowing the others to grow?", batchLabel: "Yes", bulkLabel: "No" },
+      { id: 7, q: "7. Do you need to empty your fish cage immediately to prepare for the next production cycle?", batchLabel: "No", bulkLabel: "Yes" },
+      { id: 8, q: "8. Do you have enough time and workers for repeated harvesting on different days?", batchLabel: "Yes", bulkLabel: "No" },
+      { id: 9, q: "9. Is your workforce limited, making a single large harvest more practical for you?", batchLabel: "No", bulkLabel: "Yes" },
+      { id: 10, q: "10. Are there sudden changes in weather or water conditions that require you to harvest a large number of fish immediately?", batchLabel: "No", bulkLabel: "Yes" },
+    ];
+
+    let chartSummary = null;
+    let chartCosts = null;
+
+    const getVal = (id) => {
+      const el = document.getElementById(id);
+      const n = parseFloat(el ? el.value : 0);
+      return Number.isFinite(n) ? n : 0;
+    };
+
+    const fmtPeso = (n) => {
+      const sign = n < 0 ? '-' : '';
+      return sign + '₱' + Math.abs(n).toLocaleString('en-PH', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+    };
+
+    const setDiff = (id, diff, mode = 'peso') => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const sign = diff > 0.004 ? '+' : diff < -0.004 ? '-' : '';
+      if (mode === 'pct') {
+        el.textContent = `${sign}${Math.abs(diff).toFixed(2)}%`;
+      } else if (mode === 'ratio') {
+        el.textContent = `${sign}${Math.abs(diff).toFixed(2)}x`;
+      } else if (mode === 'price') {
+        el.textContent = `${sign}₱${Math.abs(diff).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} / kg`;
+      } else {
+        el.textContent = `${sign}₱${Math.abs(diff).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      }
+      el.classList.remove('text-emerald-700', 'text-rose-600', 'text-slate-500');
+      if (diff > 0.004) el.classList.add('text-emerald-700');
+      else if (diff < -0.004) el.classList.add('text-rose-600');
+      else el.classList.add('text-slate-500');
+    };
+
+    const showToast = (msg) => {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.add('hidden'), 2200);
+    };
+
+    const clearAllFields = () => {
+      document.querySelectorAll('.calc-input').forEach((inp) => { inp.value = ''; });
+      ['opName', 'opCages', 'opCycle', 'opFingerlings', 'opDate', 'hOpName', 'hOpDate'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      document.querySelectorAll('input[name="opScale"]').forEach((r) => { r.checked = false; });
+      updateScaleCheckmarks();
+      calculateAll();
+    };
+
+    // Update visual checkmark inside scale pills
+    const updateScaleCheckmarks = () => {
+      document.querySelectorAll('input[name="opScale"]').forEach((radio) => {
+        const checkEl = radio.nextElementSibling?.querySelector('.scale-check');
+        if (checkEl) {
+          checkEl.classList.toggle('hidden', !radio.checked);
+        }
+      });
+    };
+
+    // Auto-classify Scale based on No. of Cages Managed
+    const autoClassifyScale = () => {
+      const cagesInput = document.getElementById('opCages');
+      const val = parseInt(cagesInput ? cagesInput.value : '', 10);
+      const radios = document.querySelectorAll('input[name="opScale"]');
+
+      // Clear all selections first
+      radios.forEach((r) => { r.checked = false; });
+
+      if (!Number.isNaN(val) && val >= 1) {
+        let targetValue = '';
+        if (val <= 4) targetValue = 'Small';
+        else if (val <= 8) targetValue = 'Medium';
+        else targetValue = 'Large';
+
+        const targetRadio = document.querySelector(`input[name="opScale"][value="${targetValue}"]`);
+        if (targetRadio) targetRadio.checked = true;
+      }
+
+      updateScaleCheckmarks();
+    };
+
+    const calculateAll = () => {
+      // I. Sales
+      const b1 = getVal('b1_kg') * getVal('b1_price');
+      const b2 = getVal('b2_kg') * getVal('b2_price');
+      const b3 = getVal('b3_kg') * getVal('b3_price');
+      const b4 = getVal('b4_kg') * getVal('b4_price');
+      const b_kg = getVal('b1_kg') + getVal('b2_kg') + getVal('b3_kg') + getVal('b4_kg');
+      const b_sales = b1 + b2 + b3 + b4;
+      const b_avg = b_kg > 0 ? b_sales / b_kg : 0;
+
+      const k1 = getVal('k1_kg') * getVal('k1_price');
+      const k_kg = getVal('k1_kg');
+      const k_sales = k1;
+      const k_avg = k_kg > 0 ? k_sales / k_kg : 0;
+
+      document.getElementById('b1_total').textContent = fmtPeso(b1);
+      document.getElementById('b2_total').textContent = fmtPeso(b2);
+      document.getElementById('b3_total').textContent = fmtPeso(b3);
+      document.getElementById('b4_total').textContent = fmtPeso(b4);
+      document.getElementById('k1_total').textContent = fmtPeso(k1);
+
+      document.getElementById('salesKgHint').textContent = `Batch: ${b_kg.toLocaleString('en-PH')} kg | Bulk: ${k_kg.toLocaleString('en-PH')} kg`;
+      document.getElementById('b_total_sales').textContent = fmtPeso(b_sales);
+      document.getElementById('k_total_sales').textContent = fmtPeso(k_sales);
+      setDiff('d_total_sales', b_sales - k_sales);
+
+      document.getElementById('b_avg_price').textContent = `${fmtPeso(b_avg)} / kg`;
+      document.getElementById('k_avg_price').textContent = `${fmtPeso(k_avg)} / kg`;
+      setDiff('d_avg_price', b_avg - k_avg, 'price');
+
+      // II. Variable Costs
+      const b_feeds = getVal('b_feeds_q') * getVal('b_feeds_p');
+      const k_feeds = getVal('k_feeds_q') * getVal('k_feeds_p');
+      const b_labor = getVal('b_labor_w') * getVal('b_labor_r') * getVal('b_labor_h');
+      const k_labor = getVal('k_labor_w') * getVal('k_labor_r') * getVal('k_labor_h');
+      const b_fuel = getVal('b_fuel_l') * getVal('b_fuel_p') * getVal('b_fuel_t_cnt');
+      const k_fuel = getVal('k_fuel_l') * getVal('k_fuel_p') * getVal('k_fuel_t_cnt');
+      const b_var = b_feeds + b_labor + b_fuel;
+      const k_var = k_feeds + k_labor + k_fuel;
+
+      document.getElementById('b_feeds_t').textContent = fmtPeso(b_feeds);
+      document.getElementById('k_feeds_t').textContent = fmtPeso(k_feeds);
+      setDiff('d_feeds', b_feeds - k_feeds);
+
+      document.getElementById('b_labor_t').textContent = fmtPeso(b_labor);
+      document.getElementById('k_labor_t').textContent = fmtPeso(k_labor);
+      setDiff('d_labor', b_labor - k_labor);
+
+      document.getElementById('b_fuel_t').textContent = fmtPeso(b_fuel);
+      document.getElementById('k_fuel_t').textContent = fmtPeso(k_fuel);
+      setDiff('d_fuel', b_fuel - k_fuel);
+
+      document.getElementById('b_var_sub').textContent = fmtPeso(b_var);
+      document.getElementById('k_var_sub').textContent = fmtPeso(k_var);
+      setDiff('d_var_sub', b_var - k_var);
+
+      // II. Fixed Costs
+      const b_fing = getVal('b_fing');
+      const k_fing = getVal('k_fing');
+      const b_maint = getVal('b_maint');
+      const k_maint = getVal('k_maint');
+      const b_fix = b_fing + b_maint;
+      const k_fix = k_fing + k_maint;
+
+      setDiff('d_fing', b_fing - k_fing);
+      setDiff('d_maint', b_maint - k_maint);
+
+      document.getElementById('b_fix_sub').textContent = fmtPeso(b_fix);
+      document.getElementById('k_fix_sub').textContent = fmtPeso(k_fix);
+      setDiff('d_fix_sub', b_fix - k_fix);
+
+      const b_costs = b_var + b_fix;
+      const k_costs = k_var + k_fix;
+      document.getElementById('b_total_costs').textContent = fmtPeso(b_costs);
+      document.getElementById('k_total_costs').textContent = fmtPeso(k_costs);
+      setDiff('d_total_costs', b_costs - k_costs);
+
+      // III. Profitability
+      const b_gross = b_sales - b_var;
+      const k_gross = k_sales - k_var;
+      const b_other = getVal('b_other');
+      const k_other = getVal('k_other');
+      const b_net = b_sales - b_costs - b_other;
+      const k_net = k_sales - k_costs - k_other;
+
+      const b_margin = b_sales > 0 ? (b_net / b_sales) * 100 : 0;
+      const k_margin = k_sales > 0 ? (k_net / k_sales) * 100 : 0;
+      const b_bcr = b_costs > 0 ? b_sales / b_costs : 0;
+      const k_bcr = k_costs > 0 ? k_sales / k_costs : 0;
+
+      document.getElementById('b_gross').textContent = fmtPeso(b_gross);
+      document.getElementById('k_gross').textContent = fmtPeso(k_gross);
+      setDiff('d_gross', b_gross - k_gross);
+
+      setDiff('d_other', b_other - k_other);
+
+      document.getElementById('b_net').textContent = fmtPeso(b_net);
+      document.getElementById('k_net').textContent = fmtPeso(k_net);
+      const netDiff = b_net - k_net;
+      document.getElementById('d_net').textContent = (netDiff > 0.004 ? '+' : netDiff < -0.004 ? '-' : '') + '₱' + Math.abs(netDiff).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      document.getElementById('b_margin').textContent = `${b_margin.toFixed(2)}%`;
+      document.getElementById('k_margin').textContent = `${k_margin.toFixed(2)}%`;
+      setDiff('d_margin', b_margin - k_margin, 'pct');
+
+      document.getElementById('b_bcr').textContent = `${b_bcr.toFixed(2)}x`;
+      document.getElementById('k_bcr').textContent = `${k_bcr.toFixed(2)}x`;
+      setDiff('d_bcr', b_bcr - k_bcr, 'ratio');
+
+      // KPI Summary Cards
+      document.getElementById('kpiSalesBatch').textContent = `Batch: ${fmtPeso(b_sales)}`;
+      document.getElementById('kpiSalesBulk').textContent = `Bulk: ${fmtPeso(k_sales)}`;
+      document.getElementById('kpiNetBatch').textContent = `Batch: ${fmtPeso(b_net)}`;
+      document.getElementById('kpiNetBulk').textContent = `Bulk: ${fmtPeso(k_net)}`;
+      document.getElementById('kpiMarginBatch').textContent = `Batch: ${b_margin.toFixed(2)}%`;
+      document.getElementById('kpiMarginBulk').textContent = `Bulk: ${k_margin.toFixed(2)}%`;
+      document.getElementById('kpiBcrBatch').textContent = `Batch: ${b_bcr.toFixed(2)}x`;
+      document.getElementById('kpiBcrBulk').textContent = `Bulk: ${k_bcr.toFixed(2)}x`;
+
+      // Dashboard Table
+      const setPill = (id, bVal, kVal) => {
+        const el = document.getElementById(id);
+        if (bVal === 0 && kVal === 0) {
+          el.innerHTML = '<span class="text-slate-400">—</span>';
+          return;
+        }
+        const diff = bVal - kVal;
+        if (Math.abs(diff) < 0.005) {
+          el.innerHTML = '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">Tie</span>';
+        } else if (diff > 0) {
+          el.innerHTML = '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Batch</span>';
+        } else {
+          el.innerHTML = '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#EDE9FE] text-navy">Bulk</span>';
+        }
+      };
+
+      document.getElementById('dash_b_price').textContent = `${fmtPeso(b_avg)} / kg`;
+      document.getElementById('dash_k_price').textContent = `${fmtPeso(k_avg)} / kg`;
+      setPill('dash_w_price', b_avg, k_avg);
+
+      document.getElementById('dash_b_margin').textContent = `${b_margin.toFixed(2)}%`;
+      document.getElementById('dash_k_margin').textContent = `${k_margin.toFixed(2)}%`;
+      setPill('dash_w_margin', b_margin, k_margin);
+
+      document.getElementById('dash_b_bcr').textContent = `${b_bcr.toFixed(2)}x`;
+      document.getElementById('dash_k_bcr').textContent = `${k_bcr.toFixed(2)}x`;
+      setPill('dash_w_bcr', b_bcr, k_bcr);
+
+      // Charts
+      updateCharts({
+        b_sales, k_sales, b_costs, k_costs, b_net, k_net,
+        b_feeds, k_feeds, b_labor, k_labor, b_fuel, k_fuel, b_fing, k_fing, b_maint, k_maint
+      });
+    };
+
+    const updateCharts = (d) => {
+      if (typeof Chart === 'undefined') return;
+
+      const c1 = document.getElementById('chartSummary').getContext('2d');
+      const data1 = {
+        labels: ['Total Sales', 'Total Costs', 'Net Income'],
+        datasets: [
+          { label: 'Batch Harvesting', data: [d.b_sales, d.b_costs, d.b_net], backgroundColor: '#5B21B6', borderRadius: 6 },
+          { label: 'Bulk Harvesting', data: [d.k_sales, d.k_costs, d.k_net], backgroundColor: '#A78BFA', borderRadius: 6 }
+        ]
+      };
+      if (chartSummary) {
+        chartSummary.data = data1;
+        chartSummary.update();
+      } else {
+        chartSummary = new Chart(c1, {
+          type: 'bar',
+          data: data1,
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${fmtPeso(ctx.raw)}` } }
+            },
+            scales: {
+              y: { beginAtZero: true, ticks: { callback: (v) => '₱' + v.toLocaleString('en-PH') } }
+            }
+          }
+        });
+      }
+
+      const c2 = document.getElementById('chartCosts').getContext('2d');
+      const data2 = {
+        labels: ['Feeds', 'Harvesting Labor', 'Fuel & Transportation', 'Fingerlings', 'Cage & Net Maintenance / Tools'],
+        datasets: [
+          { label: 'Batch Harvesting', data: [d.b_feeds, d.b_labor, d.b_fuel, d.b_fing, d.b_maint], backgroundColor: '#5B21B6', borderRadius: 4 },
+          { label: 'Bulk Harvesting', data: [d.k_feeds, d.k_labor, d.k_fuel, d.k_fing, d.k_maint], backgroundColor: '#A78BFA', borderRadius: 4 }
+        ]
+      };
+      if (chartCosts) {
+        chartCosts.data = data2;
+        chartCosts.update();
+      } else {
+        chartCosts = new Chart(c2, {
+          type: 'bar',
+          data: data2,
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${fmtPeso(ctx.raw)}` } }
+            },
+            scales: {
+              x: { beginAtZero: true, ticks: { callback: (v) => '₱' + v.toLocaleString('en-PH') } }
+            }
+          }
+        });
+      }
+    };
+
+    // Build H.A.R.V.E.S.T. 10-question table (unchecked by default)
+    const renderHarvestQuestions = () => {
+      const tbody = document.getElementById('harvestQuestionsBody');
+      tbody.innerHTML = HARVEST_QUESTIONS.map((item) => `
+        <tr class="hover:bg-[#FAF5FF]/60">
+          <td class="px-4 py-3 text-slate-800 border-r border-[#EDE9FE]">${item.q}</td>
+          <td class="px-3 py-2 text-center border-r border-[#EDE9FE]">
+            <label class="inline-flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg border border-[#DDD6FE] cursor-pointer hover:bg-emerald-50 has-[:checked]:bg-emerald-100 has-[:checked]:border-emerald-600 has-[:checked]:text-emerald-900 transition w-24">
+              <input type="radio" name="hq_${item.id}" value="1" class="hq-radio accent-emerald-700" />
+              <span class="font-semibold text-xs">${item.batchLabel}</span>
+            </label>
+          </td>
+          <td class="px-3 py-2 text-center">
+            <label class="inline-flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg border border-[#DDD6FE] cursor-pointer hover:bg-[#EDE9FE] has-[:checked]:bg-[#EDE9FE] has-[:checked]:border-navy has-[:checked]:text-navy transition w-24">
+              <input type="radio" name="hq_${item.id}" value="-1" class="hq-radio accent-navy" />
+              <span class="font-semibold text-xs">${item.bulkLabel}</span>
+            </label>
+          </td>
+        </tr>
+      `).join('');
+
+      document.querySelectorAll('.hq-radio').forEach((radio) => {
+        radio.addEventListener('change', calculateHarvestScore);
+      });
+    };
+
+    const calculateHarvestScore = () => {
+      let batchPts = 0;
+      let bulkPts = 0;
+      let answered = 0;
+
+      document.querySelectorAll('.hq-radio:checked').forEach((r) => {
+        answered++;
+        const v = parseInt(r.value, 10);
+        if (v === 1) batchPts += 1;
+        if (v === -1) bulkPts -= 1;
+      });
+
+      const finalScore = batchPts + bulkPts;
+      document.getElementById('hScoreBatch').textContent = batchPts > 0 ? `+${batchPts}` : '0';
+      document.getElementById('hScoreBulk').textContent = bulkPts < 0 ? `${bulkPts}` : '0';
+      document.getElementById('hScoreFinal').textContent = finalScore > 0 ? `+${finalScore}` : `${finalScore}`;
+
+      const posBox = document.getElementById('resPos');
+      const negBox = document.getElementById('resNeg');
+      const zeroBox = document.getElementById('resZero');
+      const chkPos = document.getElementById('chkPos');
+      const chkNeg = document.getElementById('chkNeg');
+      const chkZero = document.getElementById('chkZero');
+
+      [posBox, negBox, zeroBox].forEach((b) => {
+        b.className = 'flex items-center gap-3 px-4 py-2.5 rounded-lg border border-[#EDE9FE] bg-[#FAF5FF] transition';
+      });
+      [chkPos, chkNeg, chkZero].forEach((c) => { c.textContent = ''; });
+
+      if (answered > 0) {
+        if (finalScore > 0) {
+          posBox.className = 'flex items-center gap-3 px-4 py-2.5 rounded-lg border-2 border-emerald-500 bg-emerald-50 transition';
+          chkPos.textContent = '✓';
+        } else if (finalScore < 0) {
+          negBox.className = 'flex items-center gap-3 px-4 py-2.5 rounded-lg border-2 border-slateBlue bg-[#EDE9FE] transition';
+          chkNeg.textContent = '✓';
+        } else {
+          zeroBox.className = 'flex items-center gap-3 px-4 py-2.5 rounded-lg border-2 border-amber-500 bg-amber-50 transition';
+          chkZero.textContent = '✓';
+        }
+      }
+    };
+
+    // Tab Navigation
+    const setupTabs = () => {
+      const buttons = document.querySelectorAll('.tab-btn');
+      const panels = document.querySelectorAll('.tab-panel');
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+          buttons.forEach((b) => {
+            b.classList.remove('bg-[#F5F3FF]', 'text-navy');
+            b.classList.add('text-violet-100', 'hover:bg-white/10');
+          });
+          btn.classList.add('bg-[#F5F3FF]', 'text-navy');
+          btn.classList.remove('text-violet-100', 'hover:bg-white/10');
+
+          panels.forEach((p) => p.classList.remove('active'));
+          document.getElementById('tab-' + target).classList.add('active');
+
+          if (target === 'dashboard' && chartSummary && chartCosts) {
+            chartSummary.resize();
+            chartCosts.resize();
+          }
+        });
+      });
+    };
+
+    // Sync Operator Name & Date between Tab 1 and Tab 3 (both blank initially)
+    const setupSync = () => {
+      const sync = (a, b) => {
+        const elA = document.getElementById(a);
+        const elB = document.getElementById(b);
+        elA.addEventListener('input', () => { elB.value = elA.value; });
+        elB.addEventListener('input', () => { elA.value = elB.value; });
+      };
+      sync('opName', 'hOpName');
+      sync('opDate', 'hOpDate');
+    };
+
+    // Initialize App completely blank
+    window.addEventListener('DOMContentLoaded', () => {
+      setupTabs();
+      setupSync();
+      renderHarvestQuestions();
+      calculateAll();
+
+      document.querySelectorAll('.calc-input').forEach((inp) => {
+        inp.addEventListener('input', calculateAll);
+      });
+
+      // Auto-classify scale on input and change of No. of Cages Managed
+      const opCagesEl = document.getElementById('opCages');
+      if (opCagesEl) {
+        opCagesEl.addEventListener('input', autoClassifyScale);
+        opCagesEl.addEventListener('change', autoClassifyScale);
+      }
+
+      // Keep checkmark in sync if user manually clicks a scale option
+      document.querySelectorAll('input[name="opScale"]').forEach((r) => {
+        r.addEventListener('change', updateScaleCheckmarks);
+      });
+
+      document.getElementById('btnClearAll').addEventListener('click', () => {
+        clearAllFields();
+        showToast('All worksheet fields cleared.');
+      });
+
+      document.getElementById('btnResetAssessment').addEventListener('click', () => {
+        document.querySelectorAll('.hq-radio').forEach((r) => { r.checked = false; });
+        calculateHarvestScore();
+        showToast('Assessment answers reset.');
+      });
+
+      document.getElementById('btnPrint').addEventListener('click', () => {
+        window.print();
+      });
+    });
+  </script>
+</body>
+</html>
